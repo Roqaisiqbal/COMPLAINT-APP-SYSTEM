@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campus Complaint Manager</title>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+  <h2>Complaint Manager</h2>
+</div>
+
+<!-- LOGIN PAGE -->
+<div id="login" class="page active">
+  <h2>Login</h2>
+
+  <input id="loginEmail" placeholder="Enter Your Email"><br><br>
+  <input id="loginPassword" type="password" placeholder="Password"><br><br>
+
+  <button onclick="loginUser()">Login</button>
+  <button onclick="signupUser()">Sign Up</button>
+</div>
+
+<!-- HOME PAGE -->
+<div id="home" class="page">
+  <div class="hero">
+    <h1>Make Your Society and Campus Better</h1>
+    <p>Report issues and track their resolution in real-time.</p>
+
+    <button onclick="switchPage('submit')">Submit Complaint</button>
+    <button onclick="switchPage('track')">Track Complaint</button>
+  </div>
+</div>
+
+<!-- SUBMIT PAGE -->
+<div id="submit" class="page">
+  <h2>Submit Complaint</h2>
+
+  <form onsubmit="handleSubmitComplaint(event)">
+    <input id="name" placeholder="Name" required><br><br>
+    <input id="studentId" placeholder="Student ID" required><br><br>
+    <input id="email" placeholder="Email" required><br><br>
+
+    <select id="category">
+      <option>Electricity</option>
+      <option>Water</option>
+    </select><br><br>
+
+    <textarea id="description" placeholder="Enter complaint"></textarea><br><br>
+    <input id="location" placeholder="Location"><br><br>
+
+    <button type="submit">Submit</button>
+  </form>
+
+  <br>
+  <button onclick="switchPage('home')">⬅ Back</button>
+</div>
+
+<!-- TRACK PAGE -->
+<div id="track" class="page">
+  <h2>Track Complaint</h2>
+
+  <input placeholder="Enter Complaint ID"><br><br>
+  <button onclick="alert('Tracking coming soon')">Track</button>
+
+  <br><br>
+  <button onclick="switchPage('home')">⬅ Back</button>
+</div>
+
+<!-- 🔥 MAIN SCRIPT (FIREBASE + AUTH) -->
+<script type="module">
+
+// 🔥 Firebase imports
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword } 
+from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+// 🔥 CONFIG (YOUR KEY)
+const firebaseConfig = {
+  apiKey: "AIzaSyDQObbzw1L7gGyD9nLBi4oRvQslFWy8h4U",
+  authDomain: "complaint-app-c5045.firebaseapp.com",
+  projectId: "complaint-app-c5045",
+  storageBucket: "complaint-app-c5045.firebasestorage.app",
+  messagingSenderId: "837035333028",
+  appId: "1:837035333028:web:e304b9b7524a70da6c1d31"
+};
+
+// INIT
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const auth = getAuth(app);
+
+// ✅ PAGE SWITCH
+window.switchPage = function(page) {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  document.getElementById(page).classList.add("active");
+}
+
+// ✅ LOGIN
+window.loginUser = async function() {
+  const email = document.getElementById("loginEmail").value;
+  const password = document.getElementById("loginPassword").value;
+
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+    alert("Login Successful ✅");
+    switchPage("home");
+  } catch (err) {
+    alert("Error ❌ " + err.message);
+  }
+}
+
+// ✅ SIGNUP
+window.signupUser = async function() {
+  const email = document.getElementById("loginEmail").value;
+  const password = document.getElementById("loginPassword").value;
+
+  try {
+    await createUserWithEmailAndPassword(auth, email, password);
+    alert("Account Created ✅ Now Login");
+  } catch (err) {
+    alert("Error ❌ " + err.message);
+  }
+}
+
+// ✅ SUBMIT COMPLAINT
+window.handleSubmitComplaint = async function(event) {
+  event.preventDefault();
+
+  const id = "CC-" + Date.now();
+
+  const data = {
+    complaint_id: id,
+    name: document.getElementById("name").value,
+    student_id: document.getElementById("studentId").value,
+    email: document.getElementById("email").value,
+    category: document.getElementById("category").value,
+    description: document.getElementById("description").value,
+    location: document.getElementById("location").value,
+    status: "Pending",
+    created_at: new Date()
+  };
+
+  try {
+    await addDoc(collection(db, "complaints"), data);
+    alert("Complaint Submitted ✅ ID: " + id);
+  } catch (err) {
+    alert("Error ❌ " + err.message);
+  }
+}
+
+</script>
+
+</body>
+</html>
